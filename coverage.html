@@ -1,0 +1,375 @@
+
+<!DOCTYPE html>
+<html>
+	<head>
+		<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+		<title>tea-colors: Go Coverage Report</title>
+		<style>
+			body {
+				background: black;
+				color: rgb(80, 80, 80);
+			}
+			body, pre, #legend span {
+				font-family: Menlo, monospace;
+				font-weight: bold;
+			}
+			#topbar {
+				background: black;
+				position: fixed;
+				top: 0; left: 0; right: 0;
+				height: 42px;
+				border-bottom: 1px solid rgb(80, 80, 80);
+			}
+			#content {
+				margin-top: 50px;
+			}
+			#nav, #legend {
+				float: left;
+				margin-left: 10px;
+			}
+			#legend {
+				margin-top: 12px;
+			}
+			#nav {
+				margin-top: 10px;
+			}
+			#legend span {
+				margin: 0 5px;
+			}
+			.cov0 { color: rgb(192, 0, 0) }
+.cov1 { color: rgb(128, 128, 128) }
+.cov2 { color: rgb(116, 140, 131) }
+.cov3 { color: rgb(104, 152, 134) }
+.cov4 { color: rgb(92, 164, 137) }
+.cov5 { color: rgb(80, 176, 140) }
+.cov6 { color: rgb(68, 188, 143) }
+.cov7 { color: rgb(56, 200, 146) }
+.cov8 { color: rgb(44, 212, 149) }
+.cov9 { color: rgb(32, 224, 152) }
+.cov10 { color: rgb(20, 236, 155) }
+
+		</style>
+	</head>
+	<body>
+		<div id="topbar">
+			<div id="nav">
+				<select id="files">
+				
+				<option value="file0">github.com/badele/tea-colors/teacolors.go (98.0%)</option>
+				
+				</select>
+			</div>
+			<div id="legend">
+				<span>not tracked</span>
+			
+				<span class="cov0">not covered</span>
+				<span class="cov8">covered</span>
+			
+			</div>
+		</div>
+		<div id="content">
+		
+		<pre class="file" id="file0" style="display: none">// Tea Colors
+// Copyright (C) 2023  Bruno Adelé
+
+// This program is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+
+// This program is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+
+// You should have received a copy of the GNU General Public License
+// along with this program.  If not, see &lt;https://www.gnu.org/licenses/&gt;.
+
+package main
+
+import (
+        "bytes"
+        "fmt"
+        "strconv"
+        "strings"
+
+        "unicode/utf8"
+
+        "github.com/muesli/termenv"
+)
+
+var COLORNAMES = []string{
+        "black",
+        "maroon",
+        "green",
+        "olive",
+        "navy",
+        "purple",
+        "teal",
+        "silver",
+        "gray",
+        "red",
+        "lime",
+        "yellow",
+        "blue",
+        "fuchsia",
+        "aqua",
+        "white",
+}
+
+var TEXTSTYLES = []string{
+        "Normal",
+        "Bold",
+        "Faint",
+        "Italic",
+        "Overline",
+        "CrossOut",
+        "Underline",
+        "Blink",
+}
+
+type PadDirection int
+
+const (
+        LEFT PadDirection = iota
+        CENTER
+        RIGHT
+)
+
+type GlobalConfig struct {
+        maxcolnamewidth int
+        startposx       int
+        allwidth        int
+}
+
+var globalconfig GlobalConfig
+
+// Pad the string content
+func StrPad(direction PadDirection, text string, width int) string <span class="cov8" title="1">{
+        output := ""
+        textwith := utf8.RuneCountInString(text)
+        nbspaces := width - textwith
+
+        if nbspaces &lt;= 0 </span><span class="cov8" title="1">{
+                return text
+        }</span>
+
+        <span class="cov8" title="1">switch direction </span>{
+        case RIGHT:<span class="cov8" title="1">
+                output = strings.Repeat(" ", nbspaces) + text</span>
+        case LEFT:<span class="cov8" title="1">
+                output = text + strings.Repeat(" ", nbspaces)</span>
+        case CENTER:<span class="cov8" title="1">
+                leftspaces := int(nbspaces / 2)
+                rightspace := nbspaces - leftspaces
+
+                output = strings.Repeat(" ", leftspaces) + text + strings.Repeat(" ", rightspace)</span>
+        }
+
+        <span class="cov8" title="1">return output</span>
+}
+
+func ShowANSIColorBar(profile termenv.Profile) string <span class="cov8" title="1">{
+        nbcolors := 16
+
+        // ###################################################################
+        // # Band colors
+        // ###################################################################
+        bandsize := globalconfig.allwidth / (nbcolors / 2)
+        spaces := (globalconfig.allwidth - (bandsize * (nbcolors / 2))) / 2
+
+        output := bytes.NewBufferString("")
+        fmt.Fprintf(output, StrPad(RIGHT, "", globalconfig.startposx+spaces))
+        for idx := 0; idx &lt; nbcolors/2; idx += 1 </span><span class="cov8" title="1">{
+                fmt.Fprintf(output, "%s", termenv.String(strings.Repeat(" ", bandsize)).Background(profile.Color(strconv.Itoa(idx))))
+        }</span>
+        <span class="cov8" title="1">fmt.Fprintf(output, "\n")
+
+        fmt.Fprintf(output, StrPad(RIGHT, "", globalconfig.startposx+spaces))
+        for idx := nbcolors / 2; idx &lt; nbcolors; idx += 1 </span><span class="cov8" title="1">{
+                fmt.Fprintf(output, "%s", termenv.String(strings.Repeat(" ", bandsize)).Background(profile.Color(strconv.Itoa(idx))))
+        }</span>
+        <span class="cov8" title="1">fmt.Fprintf(output, "\n")
+
+        return output.String()</span>
+}
+
+// Show colors panel
+func ShowANSI16ColorsPanel(profile termenv.Profile) string <span class="cov8" title="1">{
+        // Show ANSI Colors
+        nbcolors := 16
+        sep := ""
+
+        // ###################################################################
+        // # Colors name
+        // ###################################################################
+        // Print colorname (in same color)
+        output := bytes.NewBufferString("")
+        fmt.Fprintf(output, StrPad(RIGHT, "ANSI", globalconfig.startposx))
+        for idx := 0; idx &lt; nbcolors; idx += 1 </span><span class="cov8" title="1">{
+                fmt.Fprintf(output, "%s %s", sep, StrPad(CENTER, strings.ToUpper(fmt.Sprintf("%02x", idx)), globalconfig.maxcolnamewidth))
+        }</span>
+        <span class="cov8" title="1">fmt.Fprintf(output, "\n")
+        fmt.Fprintf(output, StrPad(RIGHT, "Color", globalconfig.startposx))
+        for idx := 0; idx &lt; nbcolors; idx += 1 </span><span class="cov8" title="1">{
+                fmt.Fprintf(output, "%s %s", sep, StrPad(CENTER, COLORNAMES[idx], globalconfig.maxcolnamewidth))
+        }</span>
+        <span class="cov8" title="1">fmt.Fprintf(output, "\n")
+
+        // ###################################################################
+        // # Colors block
+        // ###################################################################
+        for row, _ := range COLORNAMES </span><span class="cov8" title="1">{
+                fmt.Fprintf(output, StrPad(RIGHT, COLORNAMES[row], globalconfig.startposx))
+                for col := 0; col &lt; nbcolors; col += 1 </span><span class="cov8" title="1">{
+                        fmt.Fprintf(output, "%s %s", sep, termenv.String(StrPad(CENTER, "•••", globalconfig.maxcolnamewidth)).Foreground(profile.Color(strconv.Itoa(row))).Background(profile.Color(strconv.Itoa(col))))
+                }</span>
+                <span class="cov8" title="1">fmt.Fprintf(output, "\n")</span>
+        }
+
+        <span class="cov8" title="1">return output.String()</span>
+}
+
+// Show colors panel
+func ShowTextStylePanel(profile termenv.Profile) string <span class="cov8" title="1">{
+        nbcolors := 16
+        sep := ""
+
+        output := bytes.NewBufferString("")
+        for row, _ := range TEXTSTYLES </span><span class="cov8" title="1">{
+                fmt.Fprintf(output, StrPad(RIGHT, TEXTSTYLES[row], globalconfig.startposx))
+                for col := 0; col &lt; nbcolors; col += 1 </span><span class="cov8" title="1">{
+                        termfunc := termenv.String(StrPad(CENTER, "ABC", globalconfig.maxcolnamewidth)).Foreground(profile.Color(strconv.Itoa(col)))
+                        switch TEXTSTYLES[row] </span>{
+                        case "Bold":<span class="cov8" title="1">
+                                fmt.Fprintf(output, "%s %s", sep, termfunc.Bold())</span>
+                        case "Faint":<span class="cov8" title="1">
+                                fmt.Fprintf(output, "%s %s", sep, termfunc.Faint())</span>
+                        case "Italic":<span class="cov8" title="1">
+                                fmt.Fprintf(output, "%s %s", sep, termfunc.Italic())</span>
+                        case "CrossOut":<span class="cov8" title="1">
+                                fmt.Fprintf(output, "%s %s", sep, termfunc.CrossOut())</span>
+                        case "Underline":<span class="cov8" title="1">
+                                fmt.Fprintf(output, "%s %s", sep, termfunc.Underline())</span>
+                        case "Overline":<span class="cov8" title="1">
+                                fmt.Fprintf(output, "%s %s", sep, termfunc.Overline())</span>
+                        case "Blink":<span class="cov8" title="1">
+                                fmt.Fprintf(output, "%s %s", sep, termfunc.Blink())</span>
+                        default:<span class="cov8" title="1">
+                                fmt.Fprintf(output, "%s %s", sep, termfunc)</span>
+                        }
+                }
+                <span class="cov8" title="1">fmt.Fprintf(output, "\n")</span>
+
+        }
+
+        <span class="cov8" title="1">return output.String()</span>
+}
+
+func ShowGrayColorsPanel(profile termenv.Profile) string <span class="cov8" title="1">{
+        nbcolors := 255 - 232
+        bandsize := globalconfig.allwidth / ((nbcolors + 1) / 2)
+        spaces := (globalconfig.allwidth - (bandsize * (nbcolors / 2))) / 2
+
+        output := bytes.NewBufferString("")
+        fmt.Fprintf(output, StrPad(RIGHT, "", globalconfig.startposx+spaces-2))
+        for idx := 232; idx &lt;= 232+nbcolors/2; idx += 1 </span><span class="cov8" title="1">{
+                fmt.Fprintf(output, "%s", termenv.String(StrPad(CENTER, strconv.Itoa(idx), bandsize)).
+                        Background(profile.Color(strconv.Itoa(idx))).
+                        Foreground(profile.Color("15")),
+                )
+        }</span>
+        <span class="cov8" title="1">fmt.Fprintf(output, "\n")
+
+        fmt.Fprintf(output, StrPad(RIGHT, "", globalconfig.startposx+spaces-2))
+        for idx := 232 + nbcolors/2 + 1; idx &lt;= 255; idx += 1 </span><span class="cov8" title="1">{
+                fmt.Fprintf(output, "%s", termenv.String(StrPad(CENTER, strconv.Itoa(idx), bandsize)).
+                        Background(profile.Color(strconv.Itoa(idx))).
+                        Foreground(profile.Color("0")),
+                )
+        }</span>
+        <span class="cov8" title="1">fmt.Fprintf(output, "\n")
+
+        return output.String()</span>
+}
+
+func GetGlobalConf(colornames []string, textstyles []string) GlobalConfig <span class="cov8" title="1">{
+        globalconfig := GlobalConfig{}
+
+        globalconfig.maxcolnamewidth = 0
+        for _, colname := range colornames </span><span class="cov8" title="1">{
+                size := len(colname)
+                if size &gt; globalconfig.maxcolnamewidth </span><span class="cov8" title="1">{
+                        globalconfig.maxcolnamewidth = size
+                }</span>
+        }
+
+        <span class="cov8" title="1">globalconfig.startposx = 0
+        for _, colname := range textstyles </span><span class="cov8" title="1">{
+                size := len(colname)
+                if size &gt; globalconfig.startposx </span><span class="cov8" title="1">{
+                        globalconfig.startposx = size
+                }</span>
+        }
+
+        <span class="cov8" title="1">if globalconfig.startposx &lt; globalconfig.maxcolnamewidth </span><span class="cov8" title="1">{
+                globalconfig.startposx = globalconfig.maxcolnamewidth
+        }</span>
+
+        <span class="cov8" title="1">globalconfig.allwidth = ((globalconfig.maxcolnamewidth + 1) * 16) - 2
+
+        return globalconfig</span>
+
+}
+
+func OutputBar() string <span class="cov8" title="1">{
+        restoreConsole, err := termenv.EnableVirtualTerminalProcessing(termenv.DefaultOutput())
+        if err != nil </span><span class="cov0" title="0">{
+                panic(err)</span>
+        }
+        <span class="cov8" title="1">defer restoreConsole()
+
+        globalconfig = GetGlobalConf(COLORNAMES, TEXTSTYLES)
+        output := ShowANSIColorBar(termenv.ANSI)
+        output += ShowANSI16ColorsPanel(termenv.ANSI)
+        output += ShowTextStylePanel(termenv.ANSI)
+        output += ShowGrayColorsPanel(termenv.ANSI256)
+
+        return output</span>
+}
+
+func main() <span class="cov0" title="0">{
+        fmt.Print(OutputBar())
+}</span>
+</pre>
+		
+		</div>
+	</body>
+	<script>
+	(function() {
+		var files = document.getElementById('files');
+		var visible;
+		files.addEventListener('change', onChange, false);
+		function select(part) {
+			if (visible)
+				visible.style.display = 'none';
+			visible = document.getElementById(part);
+			if (!visible)
+				return;
+			files.value = part;
+			visible.style.display = 'block';
+			location.hash = part;
+		}
+		function onChange() {
+			select(files.value);
+			window.scrollTo(0, 0);
+		}
+		if (location.hash != "") {
+			select(location.hash.substr(1));
+		}
+		if (!visible) {
+			select("file0");
+		}
+	})();
+	</script>
+</html>
